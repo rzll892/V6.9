@@ -1,5 +1,4 @@
-
-name: Build Riz Studio Android APK
+name: Build RizStoryboard Android APK
 
 on:
   workflow_dispatch:
@@ -41,7 +40,7 @@ jobs:
           cat > capacitor.config.json <<'EOF'
           {
             "appId": "com.rizstudio.v69",
-            "appName": "Riz Studio",
+            "appName": "RizStoryboard",
             "webDir": "www"
           }
           EOF
@@ -50,6 +49,17 @@ jobs:
         run: |
           npx cap add android
           npx cap sync android
+
+      - name: Apply custom app icon
+        run: |
+          sudo apt-get install -y imagemagick
+          RES=android/app/src/main/res
+          for d in "mdpi 48 108" "hdpi 72 162" "xhdpi 96 216" "xxhdpi 144 324" "xxxhdpi 192 432"; do
+            set -- $d
+            convert icon-512.png -resize ${2}x${2} $RES/mipmap-$1/ic_launcher.png
+            convert icon-512.png -resize ${2}x${2} $RES/mipmap-$1/ic_launcher_round.png
+            convert icon-512.png -resize ${3}x${3} $RES/mipmap-$1/ic_launcher_foreground.png
+          done
 
       - name: Build APK
         run: |
@@ -60,5 +70,5 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: Riz-Studio-V6.9-APK
+          name: RizStoryboard-V6.9-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
