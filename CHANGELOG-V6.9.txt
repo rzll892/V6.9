@@ -1,0 +1,46 @@
+RIZ STUDIO V6.9 — CHANGELOG
+
+DASAR VERSI
+- Dibangun di atas V6.8 (Storyboard + Voice Over, autosave, cek MP4).
+- STORAGE_KEY, nama database IndexedDB, dan object store tetap sama. Cadangan autosave V6.8 tetap bisa dipulihkan.
+- Service Worker cache: riz-studio-v6-9.
+
+FITUR V6.6 YANG DIKEMBALIKAN (hilang di V6.8)
+- 5 adegan cerita V6.5: Motor Pulang Malam, Cermin, Dua Jalan Berpisah, Chat Tak Terkirim, Payung Dibagi. Total adegan kembali 41.
+- Resep Generator Mood yang memakai 5 adegan tadi, serta suara ambient otomatisnya.
+- Latar Tambahan (otomatis, bukit, awan, bulan, matahari, tiang kabel, kota, bingkai, jam, rak buku).
+- Kejutan ikan di adegan memancing/perahu, dan slider "Waktu Muncul" kejutan.
+- Tokoh Tetap: tas selempang dan "Warnai benda & kata aksen" (tint), termasuk di preset Lengkap.
+- Tombol 🎲 Variasi di pratinjau dan opsi "Ikut acak kamera & kejutan".
+
+TOMBOL REKAM & MP4
+- HP: tombol "Rekam & Unduh MP4" besar menempel di atas bilah tab bawah, beserta "Semua Rasio". Ada titik status (hijau siap, kuning perhatian) dan progres render di tombol.
+- Komputer: tombol rekam tetap di bagian atas.
+- "Cek MP4" dan teks statusnya pindah ke panel Visual > "Ekspor MP4 & Cek Dukungan".
+- Tombol rekam tidak lagi terkunci bila pemeriksaan gagal; menekannya akan mencoba memuat ulang dan menampilkan penyebabnya.
+- Bilah atas HP tidak lagi bisa digeser; tombol turun baris bila sempit.
+- mp4-muxer: dicoba dari berkas lokal mp4-muxer.min.js lebih dulu, CDN hanya cadangan. Tag <script> CDN yang menahan pemuatan aplikasi dihapus.
+- Kegagalan cek H.264 tidak lagi disimpan permanen, jadi "Cek MP4" bisa dicoba lagi.
+
+EKSPOR
+- Kecepatan Gerak kini diterapkan sama persis di ekspor dan pratinjau.
+- Bitrate video 10 Mbps (pilihan: 6 / 10 / 14 Mbps).
+- Semua audio (ambient, musik, narasi) melewati limiter agar tidak pecah.
+- Peringatan setelah unduh bila narasi tidak bisa didekode atau browser tidak mendukung AudioEncoder.
+
+AUTOSAVE
+- Pengaturan/teks (kecil) dan media (gambar, musik, narasi) disimpan di dua catatan terpisah. Menggeser slider hanya menulis catatan kecil; media ditulis ulang hanya saat media berubah (tertunda 2,5 detik).
+- Cadangan lama yang belum dipilih (banner Pulihkan/Abaikan) tidak ditimpa; autosave ditahan sampai Anda memilih.
+
+VOICE OVER
+- Narasi ikut terdengar saat pratinjau, mengikuti putar, jeda, dan geser waktu (bisa dimatikan dengan "Putar narasi saat pratinjau video").
+- Durasi narasi ditampilkan; diberi tanda bila terpotong di akhir video.
+- Impor menerima file dari HP yang tipe MIME-nya kosong atau video/mp4.
+- Batas offset mengikuti durasi video.
+
+WARNA TEKS (BARU)
+- Tab Teks & Posisi > Warna Teks dan Warna Kata Aksen: 9 warna siap pakai, pemilih warna bebas, dan tombol Otomatis (ikut tema).
+- Peringatan bila warna terlalu mirip warna kertas. Ikut tersimpan di preset, slot proyek, autosave, dan terekam ke MP4.
+
+CATATAN
+- Ekspor MP4 sungguhan, perekaman mikrofon, dan perilaku di HP asli perlu diuji di perangkat target.

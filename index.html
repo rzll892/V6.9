@@ -1,0 +1,1010 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Riz Studio V6.9 — Kinetic Sketch &amp; Quote Video Maker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Caveat:wght@500;700&family=JetBrains+Mono:wght@400;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#070a12" />
+  <meta name="description" content="Generator video sketsa pensil dan kutipan kinetik 1080p, berjalan di browser." />
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
+  <link rel="apple-touch-icon" sizes="192x192" href="icon-192.png" />
+</head>
+<body>
+  <div class="ambient-orb orb-1"></div>
+  <div class="ambient-orb orb-2"></div>
+
+  <header class="topbar glass-panel">
+    <div class="brand">
+      <div class="brand-logo">R</div>
+      <div>
+        <h1>Riz Studio <span class="badge-pro">V6.9</span></h1>
+        <p>Generator Video Sketsa Pensil, Storyboard &amp; Voice Over 1080p</p>
+        <span id="autosaveStatus" class="autosave-status" role="status" aria-live="polite">Autosave siap</span>
+      </div>
+    </div>
+
+    <div class="topbar-actions">
+      <button type="button" id="btnUndo" class="btn btn-ghost" title="Urungkan (Ctrl+Z)" disabled>↶</button>
+      <button type="button" id="btnRedo" class="btn btn-ghost" title="Ulangi (Ctrl+Y)" disabled>↷</button>
+      <button type="button" id="btnReplay" class="btn btn-ghost" title="Putar Ulang Animasi">
+        ↻ Putar Ulang
+      </button>
+      <button type="button" id="btnExportPng" class="btn btn-secondary">
+        🖼 Cover PNG
+      </button>
+      <button type="button" id="btnRecordVideo" class="btn btn-primary">
+        ⏺ Rekam &amp; Unduh MP4
+      </button>
+      <button type="button" id="btnExportAll" class="btn btn-secondary" title="Rekam 9:16, 4:5, dan 1:1 berurutan">
+        ⏺ Semua Rasio
+      </button>
+    </div>
+  </header>
+
+  <section id="recoveryBanner" class="recovery-banner glass-panel hidden" role="region" aria-label="Pemulihan proyek">
+    <div class="recovery-copy">
+      <strong>Cadangan proyek tersedia</strong>
+      <p id="recoveryMessage">Ditemukan autosave dari sesi sebelumnya.</p>
+    </div>
+    <div class="recovery-actions">
+      <button type="button" id="btnRestoreAutosave" class="btn btn-primary">↶ Pulihkan Proyek</button>
+      <button type="button" id="btnDismissAutosave" class="btn btn-ghost">Abaikan</button>
+    </div>
+  </section>
+
+  <main class="workspace">
+    <!-- PANEL KIRI: KONTROL -->
+    <aside class="controls-panel glass-panel">
+      <nav class="tabs-nav" role="tablist">
+        <button type="button" class="tab-btn active" data-tab="tab-visual">1. Visual &amp; Kertas</button>
+        <button type="button" class="tab-btn" data-tab="tab-text">2. Teks &amp; Posisi</button>
+        <button type="button" class="tab-btn" data-tab="tab-caption">3. Caption &amp; Preset</button>
+      </nav>
+
+      <!-- TAB 1: VISUAL, UPLOAD SCRIBBLE, POSISI ANIMASI & BACKGROUND -->
+      <section id="tab-visual" class="tab-pane active">
+        <div class="control-group">
+          <div class="group-header">
+            <label>Warna Kertas / Background</label>
+            <div class="bg-mode-pills">
+              <button type="button" id="btnModeDark" class="mode-pill">⬛ Hitam / Gelap</button>
+              <button type="button" id="btnModeLight" class="mode-pill active">⬜ Kertas Putih</button>
+            </div>
+          </div>
+          <div id="themeGrid" class="theme-grid"></div>
+        </div>
+
+        <div class="control-group upload-box">
+          <div class="group-header">
+            <label>Generate Gambar Sendiri ke Sketsa Pensil</label>
+          </div>
+          <label class="file-dropzone" for="imageUploadInput">
+            <input type="file" id="imageUploadInput" accept="image/*" hidden />
+            <span id="uploadFileName">📁 Pilih atau seret gambar (JPG / PNG / WebP)</span>
+            <small>Otomatis diubah menjadi goresan pensil &amp; arsiran sketsa detail</small>
+          </label>
+
+          <div id="customImageControls" class="custom-img-controls hidden">
+            <div class="slider-row">
+              <span>Kepadatan Arsiran Pekat</span>
+              <input type="range" id="scribbleDensity" min="20" max="100" value="75" data-default="75" />
+              <strong id="scribbleDensityVal">75%</strong>
+            </div>
+            <div class="slider-row">
+              <span>Sensitivitas Detail Garis</span>
+              <input type="range" id="scribbleThreshold" min="15" max="95" value="68" data-default="68" />
+              <strong id="scribbleThresholdVal">68%</strong>
+            </div>
+            <div class="toggle-grid compact-toggles">
+              <label class="toggle-item">
+                <input type="checkbox" id="scribbleInvert" />
+                <span>Balik Area Gelap/Terang</span>
+              </label>
+              <button type="button" id="btnClearImage" class="btn btn-xs btn-ghost">Hapus Gambar</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <label>Gaya Animasi Latar &amp; Template (41 Pilihan)</label>
+          <div id="engineGrid" class="engine-grid"></div>
+        </div>
+
+        <!-- PENGATURAN POSISI & UKURAN ANIMASI -->
+        <div class="control-group anim-pos-box">
+          <div class="group-header">
+            <label>Letak &amp; Ukuran Animasi (Semua Template)</label>
+            <button type="button" id="btnCenterAnimPos" class="btn btn-xs btn-ghost">⌖ Reset Posisi</button>
+          </div>
+          <div class="slider-row">
+            <span>Geser Horizontal (X)</span>
+            <input type="range" id="animPosX" min="-40" max="40" value="0" data-default="0" />
+            <strong id="animPosXVal">0%</strong>
+          </div>
+          <div class="slider-row">
+            <span>Posisi Vertikal (Y)</span>
+            <input type="range" id="animPosY" min="-40" max="40" value="0" data-default="0" />
+            <strong id="animPosYVal">0%</strong>
+          </div>
+          <div class="slider-row">
+            <span>Ukuran / Skala</span>
+            <input type="range" id="animScale" min="40" max="180" step="5" value="100" data-default="100" />
+            <strong id="animScaleVal">100%</strong>
+          </div>
+        </div>
+
+        <!-- V6.3: KAMERA SINEMATIK, VARIASI ADEGAN, KEJUTAN KECIL & TOKOH TETAP -->
+        <details class="anim-pos-box fx-box">
+          <summary>🎥 Kamera Sinematik</summary>
+          <div class="fx-body">
+            <div class="control-group">
+              <label for="cameraMode">Gerak Kamera</label>
+              <select id="cameraMode">
+                <option value="off">Diam (tanpa gerak)</option>
+                <option value="zoomIn">Zoom Masuk</option>
+                <option value="zoomOut">Zoom Keluar</option>
+                <option value="panRight">Geser Kiri ke Kanan</option>
+                <option value="panLeft">Geser Kanan ke Kiri</option>
+                <option value="handheld">Goyang Genggam</option>
+                <option value="focus">Fokus ke Detail</option>
+              </select>
+            </div>
+            <div class="slider-row">
+              <span>Kekuatan Gerak</span>
+              <input type="range" id="cameraStrength" min="0" max="100" value="50" data-default="50" />
+              <strong id="cameraStrengthVal">50%</strong>
+            </div>
+            <label class="toggle-item">
+              <input type="checkbox" id="cameraShake" />
+              <span>Tambah goyang genggam halus</span>
+            </label>
+            <small class="hint-text">Yang bergerak hanya gambarnya. Kertas, teks, dan cuaca tetap diam supaya tulisan nyaman dibaca. Klik dua kali pada bilah untuk kembali ke 50%.</small>
+          </div>
+        </details>
+
+        <details class="anim-pos-box fx-box">
+          <summary>🎲 Variasi Adegan</summary>
+          <div class="fx-body">
+            <small class="hint-text">Satu adegan jadi banyak versi: arah hadap, waktu kejadian, dan komposisi.</small>
+            <div class="btn-row">
+              <button type="button" id="btnMakeVariants" class="btn btn-primary">🖼 Buat 6 Variasi</button>
+              <button type="button" id="btnVariantRandom" class="btn btn-secondary">🎲 Acak Satu</button>
+            </div>
+            <div id="variantGrid" class="vari-grid"></div>
+            <div class="control-row two-col">
+              <div class="control-group">
+                <label for="timeOfDay">Waktu Kejadian</label>
+                <select id="timeOfDay">
+                  <option value="asli">Asli (sesuai tema)</option>
+                  <option value="pagi">Pagi</option>
+                  <option value="senja">Senja</option>
+                  <option value="malam">Malam</option>
+                </select>
+              </div>
+              <div class="control-group">
+                <label for="compositionSelect">Komposisi</label>
+                <select id="compositionSelect">
+                  <option value="tengah">Tengah</option>
+                  <option value="kiri">Kiri</option>
+                  <option value="kanan">Kanan</option>
+                  <option value="dekat">Dekat</option>
+                  <option value="jauh">Jauh</option>
+                  <option value="kustom" disabled>Kustom (digeser sendiri)</option>
+                </select>
+              </div>
+            </div>
+            <label class="toggle-item">
+              <input type="checkbox" id="flipH" />
+              <span>↔ Balik arah hadap</span>
+            </label>
+                        <label class="toggle-item">
+              <input type="checkbox" id="variantAll" checked />
+              <span>Ikut acak kamera &amp; kejutan</span>
+            </label>
+<div class="control-group">
+              <label for="backdrop">Latar Tambahan</label>
+              <select id="backdrop">
+                <option value="auto">Otomatis (ikut variasi)</option>
+                <option value="none">Tanpa Latar Tambahan</option>
+                <option value="hills">Bukit Jauh</option>
+                <option value="clouds">Awan Berarak</option>
+                <option value="moon">Bulan &amp; Bintang</option>
+                <option value="sun">Matahari Terbenam</option>
+                <option value="wires">Tiang &amp; Kabel Listrik</option>
+                <option value="city">Siluet Kota</option>
+                <option value="frames">Bingkai di Dinding</option>
+                <option value="clock">Jam Dinding</option>
+                <option value="shelf">Rak Buku</option>
+              </select>
+            </div>
+            <button type="button" id="btnVariantReset" class="btn btn-ghost full-width">Kembali ke Asli</button>
+            <small class="hint-text">Waktu kejadian mengganti warna latar menjadi pagi, senja, atau malam. Pilihan variasi bisa dibatalkan dengan tombol urungkan (↶).</small>
+          </div>
+        </details>
+
+        <details class="anim-pos-box fx-box">
+          <summary>✨ Kejutan Kecil</summary>
+          <div class="fx-body">
+            <div class="control-group">
+              <label for="surprise">Kejadian Tak Terduga</label>
+              <select id="surprise">
+                <option value="off">Tanpa kejutan</option>
+                <option value="mix">Acak (campur)</option>
+                <option value="cat">🐈 Kucing melintas</option>
+                <option value="bird">🐦 Burung hinggap</option>
+                <option value="light">💡 Lampu berkedip</option>
+                <option value="wind">🍃 Angin mendadak</option>
+              </select>
+            </div>
+            <div class="slider-row">
+              <span>Jumlah Kejadian</span>
+              <input type="range" id="surpriseCount" min="1" max="3" step="1" value="1" data-default="1" />
+              <strong id="surpriseCountVal">1x</strong>
+            </div>
+              <div class="slider-row">
+                <span>Waktu Muncul</span>
+                <input type="range" id="surpriseAt" min="5" max="70" step="5" value="40" data-default="40" />
+                <strong id="surpriseAtVal">40%</strong>
+              </div>
+            <div class="btn-row">
+              <button type="button" id="btnSurpriseShuffle" class="btn btn-secondary">🎲 Kocok Waktu</button>
+              <button type="button" id="btnSurpriseSee" class="btn btn-ghost">▶ Lihat Kejadian</button>
+            </div>
+            <small class="hint-text">Muncul di tengah video dan tidak menutupi teks. Dengan mode Acak, tiap kejadian berbeda jenis. Kejutan ikut terekam ke MP4.</small>
+          </div>
+        </details>
+
+        <details class="anim-pos-box fx-box">
+          <summary>🧣 Tokoh Tetap</summary>
+          <div class="fx-body">
+            <label class="toggle-item">
+              <input type="checkbox" id="charOn" />
+              <span>Pakai ciri khas pada tokoh</span>
+            </label>
+            <div id="charBody" class="fx-body fx-body-inner">
+              <div class="char-presets">
+                <button type="button" class="btn btn-xs btn-ghost char-preset" data-preset="syal">Syal Merah</button>
+                <button type="button" class="btn btn-xs btn-ghost char-preset" data-preset="beanie">Beanie Kuning</button>
+                <button type="button" class="btn btn-xs btn-ghost char-preset" data-preset="topi">Topi + Kacamata</button>
+                <button type="button" class="btn btn-xs btn-ghost char-preset" data-preset="lengkap">Lengkap</button>
+              </div>
+              <div class="toggle-grid">
+                <label class="toggle-item">
+                  <input type="checkbox" id="charScarf" checked />
+                  <span>Syal</span>
+                </label>
+                <label class="toggle-item">
+                  <input type="checkbox" id="charGlasses" />
+                  <span>Kacamata</span>
+                </label>
+                <label class="toggle-item">
+                  <input type="checkbox" id="charBag" />
+                  <span>Tas Selempang</span>
+                </label>
+                <label class="toggle-item">
+                  <input type="checkbox" id="charTint" checked />
+                  <span>Warnai benda &amp; kata aksen</span>
+                </label>
+              </div>
+              <div class="control-group">
+                <label for="charHat">Topi</label>
+                <select id="charHat">
+                  <option value="none">Tanpa topi</option>
+                  <option value="beanie">Beanie (kupluk)</option>
+                  <option value="cap">Topi baseball</option>
+                  <option value="bucket">Topi bucket</option>
+                </select>
+              </div>
+              <div class="control-group">
+                <label for="charColor">Warna Aksen Tokoh</label>
+                <div class="char-swatches">
+                  <button type="button" class="char-swatch" data-color="#e5484d" style="background:#e5484d" aria-label="Merah"></button>
+                  <button type="button" class="char-swatch" data-color="#f5b700" style="background:#f5b700" aria-label="Kuning"></button>
+                  <button type="button" class="char-swatch" data-color="#2f81f7" style="background:#2f81f7" aria-label="Biru"></button>
+                  <button type="button" class="char-swatch" data-color="#2ea043" style="background:#2ea043" aria-label="Hijau"></button>
+                  <button type="button" class="char-swatch" data-color="#a371f7" style="background:#a371f7" aria-label="Ungu"></button>
+                  <button type="button" class="char-swatch" data-color="#ff7eb6" style="background:#ff7eb6" aria-label="Merah muda"></button>
+                  <input type="color" id="charColor" class="char-color" value="#e5484d" aria-label="Pilih warna sendiri" />
+                </div>
+              </div>
+            </div>
+            <small class="hint-text">Tokoh yang sama di setiap video membuat akunmu mudah dikenali. Berlaku di adegan garis bergerak yang memiliki tokoh manusia. Sketsa arsir dan gambar unggahan belum bisa diberi aksesori.</small>
+          </div>
+        </details>
+
+        <details class="anim-pos-box fx-box">
+          <summary>⏳ Perjalanan Waktu</summary>
+          <div class="fx-body">
+            <div class="control-group">
+              <label for="timeJourney">Pergantian Waktu dalam Satu Video</label>
+              <select id="timeJourney">
+                <option value="off">Mati (pakai Waktu Kejadian)</option>
+                <option value="siangSenjaMalam">Siang → Senja → Malam</option>
+                <option value="malamPagi">Malam → Pagi → Siang</option>
+                <option value="pagiSenja">Pagi → Siang → Senja</option>
+              </select>
+            </div>
+            <small class="hint-text">Warna latar, cahaya, dan tulisan berganti mulus mengikuti jalannya video. Saat aktif, pilihan Waktu Kejadian di panel Variasi dikunci. Gunakan Fade-Out Akhir Loop agar ulangan video tidak terasa melompat.</small>
+          </div>
+        </details>
+
+        <details class="anim-pos-box fx-box">
+          <summary>🎨 Warna Emosi</summary>
+          <div class="fx-body">
+            <div class="control-group">
+              <label for="emoMode">Warna Muncul Saat Klimaks</label>
+              <select id="emoMode">
+                <option value="off">Mati (tetap hitam putih)</option>
+                <option value="object">Satu Benda (bercak warna di tokoh)</option>
+                <option value="scene">Seluruh Adegan (warna menyebar)</option>
+              </select>
+            </div>
+            <div id="emoBody" class="fx-body fx-body-inner">
+              <div class="slider-row">
+                <span>Saat Klimaks</span>
+                <input type="range" id="emoAt" min="20" max="95" value="70" data-default="70" />
+                <strong id="emoAtVal">70%</strong>
+              </div>
+              <div class="control-group">
+                <label for="emoColor">Warna</label>
+                <div class="char-swatches">
+                  <button type="button" class="emo-swatch" data-color="#e5484d" style="background:#e5484d" aria-label="Merah"></button>
+                  <button type="button" class="emo-swatch" data-color="#f5a000" style="background:#f5a000" aria-label="Jingga"></button>
+                  <button type="button" class="emo-swatch" data-color="#2f81f7" style="background:#2f81f7" aria-label="Biru"></button>
+                  <button type="button" class="emo-swatch" data-color="#2ea043" style="background:#2ea043" aria-label="Hijau"></button>
+                  <button type="button" class="emo-swatch" data-color="#a371f7" style="background:#a371f7" aria-label="Ungu"></button>
+                  <button type="button" class="emo-swatch" data-color="#ff7eb6" style="background:#ff7eb6" aria-label="Merah muda"></button>
+                  <input type="color" id="emoColor" class="char-color" value="#e5484d" aria-label="Pilih warna sendiri" />
+                </div>
+              </div>
+            </div>
+            <small class="hint-text">Video dimulai hitam putih, lalu warna tumpah pelan seperti cat air tepat di momen klimaks. Teks tetap terbaca karena warna hanya mewarnai gambar. Cocok dipadukan dengan adegan Mode Cerita.</small>
+          </div>
+        </details>
+
+        <details class="anim-pos-box fx-box">
+          <summary>🔥 Teks Menyatu dengan Adegan</summary>
+          <div class="fx-body">
+            <div class="control-group">
+              <label for="textFx">Nasib Tulisan di Akhir Video</label>
+              <select id="textFx">
+                <option value="off">Mati (teks tetap utuh)</option>
+                <option value="rain">Luntur kena hujan</option>
+                <option value="wind">Tertiup angin</option>
+                <option value="burn">Terbakar jadi abu</option>
+              </select>
+            </div>
+            <div class="slider-row">
+              <span>Mulai pada</span>
+              <input type="range" id="textFxAt" min="30" max="90" value="72" data-default="72" />
+              <strong id="textFxAtVal">72%</strong>
+            </div>
+            <button type="button" id="btnTextFxSee" class="btn btn-ghost full-width">▶ Lihat Efek</button>
+            <small class="hint-text">Huruf hilang satu per satu mengikuti urutan baca. Cocok dipadukan dengan adegan hujan, angin, atau lilin. Efek ini ikut terekam ke MP4.</small>
+          </div>
+        </details>
+
+        <details class="anim-pos-box fx-box">
+          <summary>📺 Serial Episode</summary>
+          <div class="fx-body">
+            <label class="toggle-item">
+              <input type="checkbox" id="episodeOn" />
+              <span>Tampilkan label episode</span>
+            </label>
+            <div id="episodeBody" class="fx-body fx-body-inner">
+              <div class="control-row two-col">
+                <div class="control-group">
+                  <label for="episodeNo">Bagian ke-</label>
+                  <input type="number" id="episodeNo" min="1" max="99" value="1" inputmode="numeric" />
+                </div>
+                <div class="control-group">
+                  <label for="episodeTotal">Dari total (0 = tanpa)</label>
+                  <input type="number" id="episodeTotal" min="0" max="99" value="3" inputmode="numeric" />
+                </div>
+              </div>
+              <div class="control-row two-col">
+                <div class="control-group">
+                  <label for="episodeLabel">Nama Label</label>
+                  <input type="text" id="episodeLabel" maxlength="14" value="Bagian" />
+                </div>
+                <div class="control-group">
+                  <label for="episodePos">Posisi</label>
+                  <select id="episodePos">
+                    <option value="topLeft">Kiri atas</option>
+                    <option value="topCenter">Tengah atas</option>
+                    <option value="bottomCenter">Tengah bawah</option>
+                  </select>
+                </div>
+              </div>
+              <label class="toggle-item">
+                <input type="checkbox" id="episodeNext" checked />
+                <span>Kartu "Bersambung" di akhir video</span>
+              </label>
+              <button type="button" id="btnEpisodeSee" class="btn btn-ghost full-width">▶ Lihat Kartu Bersambung</button>
+            </div>
+            <small class="hint-text">Untuk cerita bersambung: ganti nomor bagian di tiap video. Titik progres muncul otomatis bila total 2 sampai 8.</small>
+          </div>
+        </details>
+
+        <!-- V5.7: EFEK GAMBAR TANGAN & CUACA -->
+        <div class="control-group anim-pos-box">
+          <div class="group-header">
+            <label>Efek Gambar Tangan, Cuaca &amp; Cerita</label>
+          </div>
+          <div class="slider-row">
+            <span>Getar Pensil (Wobble)</span>
+            <input type="range" id="wobble" min="0" max="100" value="35" data-default="35" />
+            <strong id="wobbleVal">35%</strong>
+          </div>
+          <div class="control-row two-col">
+            <div class="control-group">
+              <label for="weather">Lapisan Cuaca</label>
+              <select id="weather">
+                <option value="none">Tanpa Cuaca</option>
+                <option value="rain">Hujan Tipis</option>
+                <option value="snow">Salju Turun</option>
+                <option value="leaves">Daun Berguguran</option>
+                <option value="fireflies">Kunang-kunang</option>
+                <option value="stars">Bintang &amp; Bintang Jatuh</option>
+              </select>
+            </div>
+            <div class="control-group">
+              <label>&nbsp;</label>
+              <div class="slider-row slider-row-compact">
+                <input type="range" id="weatherIntensity" min="10" max="100" value="60" data-default="60" />
+                <strong id="weatherIntensityVal">60%</strong>
+              </div>
+            </div>
+          </div>
+          <label class="toggle-item">
+            <input type="checkbox" id="storyMode" checked />
+            <span>🎬 Mode Cerita 3 Babak (khusus adegan bertanda 🎬)</span>
+          </label>
+          <small class="hint-text">Wobble kini bergetar per garis. Mode Cerita membuat adegan punya awal, perubahan, dan akhir, dan teks aksen muncul tepat saat adegan berubah.</small>
+        </div>
+
+        <div class="control-group anim-pos-box">
+          <div class="group-header">
+            <label>Pembuka Video &amp; Jeda Dramatis</label>
+          </div>
+          <div class="control-row two-col">
+            <div class="control-group">
+              <label for="introFx">Pembuka</label>
+              <select id="introFx">
+                <option value="fade">Muncul dari Kertas Kosong</option>
+                <option value="wipe">Sapuan dari Kiri</option>
+                <option value="none">Tanpa Pembuka</option>
+              </select>
+            </div>
+            <div class="control-group">
+              <label>Lama Pembuka</label>
+              <div class="slider-row slider-row-compact">
+                <input type="range" id="introDur" min="0.4" max="2" step="0.1" value="1" data-default="1" />
+                <strong id="introDurVal">1.0s</strong>
+              </div>
+            </div>
+          </div>
+          <div class="slider-row">
+            <span>Jeda Sebelum Teks</span>
+            <input type="range" id="textDelay" min="0" max="3" step="0.1" value="0" data-default="0" />
+            <strong id="textDelayVal">0.0s</strong>
+          </div>
+          <small class="hint-text">Detik pertama menentukan orang berhenti scroll atau tidak. Jeda hening sebelum kalimat muncul membuat momen terasa lebih dramatis. Dengan beberapa kutipan, jeda berlaku di tiap kutipan.</small>
+        </div>
+
+        <div class="control-row two-col">
+          <div class="control-group">
+            <label for="aspectRatio">Rasio Video</label>
+            <select id="aspectRatio">
+              <option value="9:16">9:16 (TikTok / Reels / Shorts)</option>
+              <option value="4:5">4:5 (Feed Instagram)</option>
+              <option value="1:1">1:1 (Square)</option>
+            </select>
+          </div>
+          <div class="control-group">
+            <label for="loopDuration">Durasi Loop</label>
+            <select id="loopDuration"></select>
+          </div>
+        </div>
+
+        <details class="anim-pos-box fx-box" id="exportBox">
+          <summary>📦 Ekspor MP4 &amp; Cek Dukungan</summary>
+          <div class="fx-body">
+            <div class="control-group">
+              <label for="exportMbps">Kualitas Video</label>
+              <select id="exportMbps">
+                <option value="6">Hemat (6 Mbps)</option>
+                <option value="10" selected>Tinggi (10 Mbps, disarankan)</option>
+                <option value="14">Maksimal (14 Mbps)</option>
+              </select>
+            </div>
+            <div class="export-check">
+              <button type="button" id="btnCheckMp4" class="btn btn-secondary" title="Periksa dukungan ekspor MP4">✓ Cek MP4</button>
+              <span id="mp4CompatStatus" class="mp4-compat-status checking" role="status" aria-live="polite">Memeriksa dukungan MP4…</span>
+            </div>
+            <small class="hint-text">Tombol rekam ada di bilah bawah layar (di komputer: di bagian atas). Bitrate lebih tinggi menjaga tekstur kertas tetap halus, tetapi ukuran berkas lebih besar. Kalau status gagal, tombol rekam tetap bisa ditekan dan akan mencoba lagi.</small>
+          </div>
+        </details>
+
+        <div class="control-group">
+          <div class="slider-row">
+            <span>Kecepatan Pensil &amp; Gerak</span>
+            <input type="range" id="motionSpeed" min="0.4" max="2.0" step="0.1" value="1.0" data-default="1.0" />
+            <strong id="motionSpeedVal">1.0x</strong>
+          </div>
+          <div class="slider-row">
+            <span>Vignette Pinggir</span>
+            <input type="range" id="overlayDim" min="0" max="70" value="8" data-default="8" />
+            <strong id="overlayDimVal">8%</strong>
+          </div>
+        </div>
+
+        <div class="control-group audio-box">
+          <div class="toggle-header">
+            <label for="enableAudio">Audio Ambient</label>
+            <input type="checkbox" id="enableAudio" />
+          </div>
+          <select id="audioMode">
+            <option value="auto">Otomatis Sesuai Adegan</option>
+            <option value="drone">Drone Halus (Klasik)</option>
+            <option value="rain">Hujan</option>
+            <option value="wind">Angin</option>
+            <option value="night">Malam &amp; Jangkrik</option>
+            <option value="water">Air &amp; Riak</option>
+          </select>
+          <div class="slider-row">
+            <span>Volume Audio</span>
+            <input type="range" id="audioVolume" min="0" max="100" value="45" data-default="45" />
+            <strong id="audioVolumeVal">45%</strong>
+          </div>
+          <label class="file-dropzone" for="musicFileInput">
+            <input type="file" id="musicFileInput" accept="audio/*" hidden />
+            <span id="musicFileName">🎵 Pilih musik (MP3 / WAV / M4A)</span>
+            <small>Musik dicampur ke video, fade-in &amp; fade-out otomatis. Tidak tersimpan setelah halaman ditutup.</small>
+          </label>
+          <div id="musicControls" class="hidden music-controls">
+            <button type="button" id="btnMusicPlay" class="btn btn-xs btn-secondary">▶ Dengar</button>
+            <button type="button" id="btnMusicClear" class="btn btn-xs btn-ghost">Hapus Musik</button>
+            <label class="toggle-item"><input type="checkbox" id="musicOnly" /><span>Musik saja (tanpa ambient)</span></label>
+          </div>
+          <details class="anim-pos-box fx-box voiceover-box">
+            <summary>🎙 Voice Over Studio</summary>
+            <div class="fx-body">
+              <label class="file-dropzone" for="voiceOverFileInput">
+                <input type="file" id="voiceOverFileInput" accept="audio/*" hidden />
+                <span id="voiceOverFileName">🎧 Impor narasi (MP3 / WAV / M4A / WebM)</span>
+                <small>Audio narasi disimpan bersama autosave proyek dan dicampur saat ekspor MP4.</small>
+              </label>
+              <div class="voiceover-record-row">
+                <button type="button" id="btnVoiceOverRecord" class="btn btn-xs btn-primary">⏺ Rekam Suara</button>
+                <button type="button" id="btnVoiceOverPlay" class="btn btn-xs btn-secondary" disabled>▶ Dengarkan</button>
+                <button type="button" id="btnVoiceOverClear" class="btn btn-xs btn-ghost" disabled>Hapus</button>
+              </div>
+              <p id="voiceOverStatus" class="voiceover-status" role="status" aria-live="polite">Belum ada voice-over.</p>
+              <div class="slider-row">
+                <span>Volume Narasi</span>
+                <input type="range" id="voiceOverVolume" min="0" max="150" step="5" value="100" />
+                <strong id="voiceOverVolumeVal">100%</strong>
+              </div>
+              <div class="control-group">
+                <label for="voiceOverOffset">Mulai pada detik ke-</label>
+                <input type="number" id="voiceOverOffset" min="0" max="30" step="0.1" value="0" inputmode="decimal" />
+              </div>
+              <label class="toggle-item">
+                <input type="checkbox" id="voiceOverSync" checked />
+                <span>Putar narasi saat pratinjau video</span>
+              </label>
+              <small class="hint-text">Gunakan izin mikrofon saat merekam. Narasi dimulai pada posisi yang dipilih dan dipotong otomatis mengikuti durasi video.</small>
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <!-- TAB 2: TEKS, POSISI & TIPOGRAFI -->
+      <section id="tab-text" class="tab-pane">
+        <div class="control-group">
+          <div class="group-header">
+            <label for="topKicker">Label Atas (Kicker)</label>
+          </div>
+          <input type="text" id="topKicker" placeholder="Contoh: SILENT THOUGHTS" maxlength="40" />
+        </div>
+
+        <div class="control-group">
+          <div class="group-header">
+            <label for="mainQuote">Teks Utama (Gunakan *kata* untuk aksen)</label>
+            <span class="btn-inline">
+              <button type="button" id="btnAutoAccent" class="btn btn-xs btn-ghost" title="Pilih kata kunci otomatis untuk diberi garis bawah">✨ Aksen</button>
+              <button type="button" id="btnRandomQuote" class="btn btn-xs btn-ghost">🎲 Acak</button>
+            </span>
+          </div>
+          <textarea id="mainQuote" rows="3" placeholder="Tulis kutipan di sini..."></textarea>
+          <small id="quoteLenHint" class="hint-text"></small>
+        </div>
+
+        <div class="control-group">
+          <label for="subQuote">Catatan Bawah (Sub-quote)</label>
+          <input type="text" id="subQuote" placeholder="Contoh: — catatan yang tak terucap" maxlength="90" />
+        </div>
+
+        <div class="control-group anim-pos-box">
+          <div class="group-header">
+            <label for="multiQuote">Kutipan Beruntun (2–4 kutipan dalam 1 video)</label>
+            <input type="checkbox" id="multiQuote" />
+          </div>
+          <div id="multiQuotePanel" class="multi-quote-panel hidden">
+            <div class="control-group">
+              <label for="quoteTransition">Transisi Antar Kutipan</label>
+              <select id="quoteTransition">
+                <option value="tear">Kertas Disobek</option>
+                <option value="erase">Diseka Penghapus</option>
+                <option value="ink">Tinta Menyebar</option>
+                <option value="fade">Pudar ke Kertas</option>
+              </select>
+            </div>
+            <small id="multiQuoteHint" class="hint-text"></small>
+            <div id="extraQuoteList" class="extra-quote-list"></div>
+            <button type="button" id="btnAddQuote" class="btn btn-xs btn-secondary">+ Tambah Kutipan</button>
+          </div>
+        </div>
+
+        <details class="anim-pos-box fx-box storyboard-editor" open>
+          <summary>🎬 Storyboard Timeline Editor</summary>
+          <div class="fx-body">
+            <p class="hint-text">Susun urutan adegan dengan tombol ↑ ↓ dan atur bobot waktu setiap kutipan. Total durasi video tetap mengikuti pengaturan Durasi Loop.</p>
+            <div id="storyboardTimeline" class="storyboard-timeline" aria-live="polite"></div>
+            <button type="button" id="btnStoryboardReset" class="btn btn-xs btn-ghost full-width">↺ Reset urutan &amp; bobot timeline</button>
+            <small class="hint-text">Untuk membuat lebih dari satu adegan, aktifkan Kutipan Beruntun dan isi kutipan tambahan.</small>
+          </div>
+        </details>
+
+        <div class="control-row two-col">
+          <div class="control-group">
+            <label for="fontFamily">Gaya Huruf</label>
+            <select id="fontFamily">
+              <option value="sans">Modern Sans</option>
+              <option value="serif">Editorial Serif</option>
+              <option value="mono">Minimal Typewriter</option>
+              <option value="hand">Tulisan Tangan</option>
+            </select>
+          </div>
+          <div class="control-group">
+            <label>Perataan Teks</label>
+            <div class="align-group" role="group">
+              <button type="button" class="align-btn" data-align="left">Kiri</button>
+              <button type="button" class="align-btn active" data-align="center">Tengah</button>
+              <button type="button" class="align-btn" data-align="right">Kanan</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <div class="group-header">
+            <label>Posisi Teks di Kanvas</label>
+            <button type="button" id="btnCenterPos" class="btn btn-xs btn-ghost">⌖ Reset Tengah</button>
+          </div>
+          <div class="slider-row">
+            <span>Geser Horizontal (X)</span>
+            <input type="range" id="textPosX" min="-25" max="25" value="0" data-default="0" />
+            <strong id="textPosXVal">0%</strong>
+          </div>
+          <div class="slider-row">
+            <span>Posisi Vertikal (Y)</span>
+            <input type="range" id="textPosY" min="15" max="78" value="22" data-default="22" />
+            <strong id="textPosYVal">22%</strong>
+          </div>
+          <div class="slider-row">
+            <span>Margin Samping</span>
+            <input type="range" id="marginX" min="6" max="22" value="12" data-default="12" />
+            <strong id="marginXVal">12%</strong>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <label for="textAnim">Animasi Masuk Teks</label>
+          <select id="textAnim">
+            <option value="blurFocus">Cinematic Soft Focus</option>
+            <option value="fadeLine">Fade Per Baris</option>
+            <option value="spotlight">Word Spotlight</option>
+            <option value="typewriter">Typewriter Halus</option>
+            <option value="handwrite">Ditulis Pensil</option>
+            <option value="static">Statis Bersih</option>
+          </select>
+        </div>
+
+        <div class="control-group anim-pos-box">
+          <div class="group-header">
+            <label>Warna Teks</label>
+            <button type="button" id="btnTextColorAuto" class="btn btn-xs btn-ghost auto-pill">Otomatis</button>
+          </div>
+          <div class="char-swatches">
+                <button type="button" class="tc-swatch" data-target="text" data-color="#ffffff" style="background:#ffffff" aria-label="Putih"></button>
+                <button type="button" class="tc-swatch" data-target="text" data-color="#f4efe4" style="background:#f4efe4" aria-label="Krem"></button>
+                <button type="button" class="tc-swatch" data-target="text" data-color="#111114" style="background:#111114" aria-label="Hitam"></button>
+                <button type="button" class="tc-swatch" data-target="text" data-color="#fde047" style="background:#fde047" aria-label="Kuning"></button>
+                <button type="button" class="tc-swatch" data-target="text" data-color="#fda4af" style="background:#fda4af" aria-label="Merah muda"></button>
+                <button type="button" class="tc-swatch" data-target="text" data-color="#7dd3fc" style="background:#7dd3fc" aria-label="Biru muda"></button>
+                <button type="button" class="tc-swatch" data-target="text" data-color="#86efac" style="background:#86efac" aria-label="Hijau muda"></button>
+                <button type="button" class="tc-swatch" data-target="text" data-color="#e5484d" style="background:#e5484d" aria-label="Merah"></button>
+                <button type="button" class="tc-swatch" data-target="text" data-color="#f5a000" style="background:#f5a000" aria-label="Jingga"></button>
+                <input type="color" id="textColorCustom" class="char-color" value="#ffffff" aria-label="Pilih warna teks sendiri" />
+          </div>
+          <div class="group-header">
+            <label>Warna Kata Aksen</label>
+            <button type="button" id="btnAccentColorAuto" class="btn btn-xs btn-ghost auto-pill">Otomatis</button>
+          </div>
+          <div class="char-swatches">
+                <button type="button" class="tc-swatch" data-target="accent" data-color="#ffffff" style="background:#ffffff" aria-label="Putih"></button>
+                <button type="button" class="tc-swatch" data-target="accent" data-color="#f4efe4" style="background:#f4efe4" aria-label="Krem"></button>
+                <button type="button" class="tc-swatch" data-target="accent" data-color="#111114" style="background:#111114" aria-label="Hitam"></button>
+                <button type="button" class="tc-swatch" data-target="accent" data-color="#fde047" style="background:#fde047" aria-label="Kuning"></button>
+                <button type="button" class="tc-swatch" data-target="accent" data-color="#fda4af" style="background:#fda4af" aria-label="Merah muda"></button>
+                <button type="button" class="tc-swatch" data-target="accent" data-color="#7dd3fc" style="background:#7dd3fc" aria-label="Biru muda"></button>
+                <button type="button" class="tc-swatch" data-target="accent" data-color="#86efac" style="background:#86efac" aria-label="Hijau muda"></button>
+                <button type="button" class="tc-swatch" data-target="accent" data-color="#e5484d" style="background:#e5484d" aria-label="Merah"></button>
+                <button type="button" class="tc-swatch" data-target="accent" data-color="#f5a000" style="background:#f5a000" aria-label="Jingga"></button>
+                <input type="color" id="accentColorCustom" class="char-color" value="#fde047" aria-label="Pilih warna aksen sendiri" />
+          </div>
+          <small id="textColorHint" class="hint-text">Otomatis mengikuti tema kertas. Warna pilihan ikut terekam ke MP4.</small>
+        </div>
+
+        <div class="control-group">
+          <label>Ukuran &amp; Spasi Tipografi</label>
+          <div class="slider-row">
+            <span>Ukuran Huruf</span>
+            <input type="range" id="fontSize" min="24" max="58" value="32" data-default="32" />
+            <strong id="fontSizeVal">32px</strong>
+          </div>
+          <div class="slider-row">
+            <span>Jarak Antar Baris</span>
+            <input type="range" id="lineHeight" min="1.15" max="1.95" step="0.05" value="1.32" data-default="1.32" />
+            <strong id="lineHeightVal">1.32x</strong>
+          </div>
+          <div class="slider-row">
+            <span>Jarak Antar Huruf</span>
+            <input type="range" id="letterSpacing" min="-1" max="6" step="0.1" value="0.2" data-default="0.2" />
+            <strong id="letterSpacingVal">0.2px</strong>
+          </div>
+          <div class="slider-row">
+            <span>Jarak Atas &amp; Bawah</span>
+            <input type="range" id="blockGap" min="10" max="56" step="2" value="14" data-default="14" />
+            <strong id="blockGapVal">14px</strong>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <label for="watermarkText">Watermark Akun</label>
+          <input type="text" id="watermarkText" placeholder="@riz.studio" maxlength="32" />
+        </div>
+
+        <div class="toggle-grid">
+          <label class="toggle-item">
+            <input type="checkbox" id="showText" checked />
+            <span>Tampilkan Teks Utama</span>
+          </label>
+          <label class="toggle-item">
+            <input type="checkbox" id="showDivider" checked />
+            <span>Garis Pembatas Tipis</span>
+          </label>
+          <label class="toggle-item">
+            <input type="checkbox" id="showGlassCard" />
+            <span>Bingkai Kaca Halus</span>
+          </label>
+          <label class="toggle-item">
+            <input type="checkbox" id="showGrain" checked />
+            <span>Tekstur Kertas / Grain</span>
+          </label>
+          <label class="toggle-item">
+            <input type="checkbox" id="loopFadeOut" checked />
+            <span>Fade-Out Akhir Loop</span>
+          </label>
+          <label class="toggle-item">
+            <input type="checkbox" id="underlineAccent" checked />
+            <span>Garis Bawah Kata Aksen</span>
+          </label>
+          <label class="toggle-item">
+            <input type="checkbox" id="showSafeZone" />
+            <span>Panduan Safe-Zone</span>
+          </label>
+        </div>
+      </section>
+
+      <!-- TAB 3: CAPTION & PRESET -->
+      <section id="tab-caption" class="tab-pane">
+        <div class="control-group">
+          <label>Preset Cepat Sekali Klik</label>
+          <div id="presetGrid" class="preset-grid"></div>
+        </div>
+
+        <div class="control-group anim-pos-box">
+          <div class="group-header">
+            <label for="topicSelect">Generator Mood</label>
+            <button type="button" id="btnNewCaption" class="btn btn-xs btn-ghost">↻ Ide Baru</button>
+          </div>
+          <select id="topicSelect"></select>
+          <div class="control-group">
+            <label for="moodTone">Nada Kata</label>
+            <select id="moodTone">
+              <option value="campur">Campur (satu tiap nada)</option>
+              <option value="lembut">Lembut</option>
+              <option value="tegas">Tegas</option>
+              <option value="puitis">Puitis</option>
+            </select>
+          </div>
+          <button type="button" id="btnApplyMood" class="btn btn-primary full-width">✨ Pasang Paket Mood ke Kanvas</button>
+          <small class="hint-text">Memasang kutipan terpilih, adegan, tema warna, cuaca, kicker, dan suara yang cocok dengan mood ini.</small>
+        </div>
+
+        <div class="control-group">
+          <div class="group-header">
+            <label>Varian Kutipan</label>
+            <button type="button" id="btnApplyHook" class="btn btn-xs btn-primary">Pasang Kutipan</button>
+          </div>
+          <div id="hookVariants" class="hook-variants"></div>
+          <div id="generatedHook" class="hook-preview"></div>
+          <small id="hookLenHint" class="hint-text"></small>
+        </div>
+
+        <div class="control-group anim-pos-box">
+          <div class="group-header">
+            <label for="userStory">Ceritamu (opsional)</label>
+            <button type="button" id="btnStoryQuote" class="btn btn-xs btn-secondary">Olah Jadi Kutipan</button>
+          </div>
+          <textarea id="userStory" rows="2" maxlength="140" placeholder="Satu kalimat dari sudut pandang aku. Contoh: Aku capek pura-pura kuat"></textarea>
+          <small id="storyHint" class="hint-text">Kutipan dari pengalaman nyata terasa lebih personal dan tidak mirip akun lain.</small>
+        </div>
+
+        <div class="control-group anim-pos-box">
+          <div class="group-header">
+            <label>Seri 3 Kutipan</label>
+            <span class="btn-inline">
+              <button type="button" id="btnNewSeries" class="btn btn-xs btn-ghost">↻ Acak</button>
+              <button type="button" id="btnApplySeries" class="btn btn-xs btn-primary">Pasang Seri</button>
+            </span>
+          </div>
+          <div id="seriesPreview" class="series-preview"></div>
+          <small class="hint-text">Luka, sudut pandang baru, lalu harapan. Dipasang bersama adegan bercerita dan transisi yang cocok (durasi minimal 20 detik).</small>
+        </div>
+
+        <details class="anim-pos-box fx-box">
+          <summary>📅 Paket 7 Hari</summary>
+          <div class="fx-body">
+            <small class="hint-text">Sekali klik membuat tujuh konsep video beserta caption, dengan adegan, tema, dan kutipan yang berbeda tiap hari.</small>
+            <div class="control-group">
+              <label for="weekTopic">Topik</label>
+              <select id="weekTopic"></select>
+            </div>
+            <div class="toggle-grid">
+              <label class="toggle-item">
+                <input type="checkbox" id="weekFx" checked />
+                <span>Sertakan efek khas</span>
+              </label>
+              <label class="toggle-item">
+                <input type="checkbox" id="weekEpisode" />
+                <span>Label Hari 1 sampai 7</span>
+              </label>
+            </div>
+            <button type="button" id="btnMakeWeek" class="btn btn-primary full-width">📅 Buat Paket 7 Hari</button>
+            <div id="weekList" class="week-list"></div>
+            <small id="weekStatus" class="hint-text"></small>
+            <div class="btn-row">
+              <button type="button" id="btnWeekCopyAll" class="btn btn-ghost" disabled>Salin Rencana</button>
+              <button type="button" id="btnWeekDownload" class="btn btn-ghost" disabled>⬇ Unduh .txt</button>
+            </div>
+          </div>
+        </details>
+
+        <div class="control-group">
+          <div class="group-header">
+            <label for="generatedCaption">Caption &amp; Hashtag</label>
+            <button type="button" id="btnCopyCaption" class="btn btn-xs btn-secondary">Salin</button>
+          </div>
+          <div class="toggle-grid">
+            <label class="toggle-item">
+              <input type="checkbox" id="captionCta" checked />
+              <span>Sertakan ajakan</span>
+            </label>
+            <label class="toggle-item">
+              <input type="checkbox" id="captionHashtags" checked />
+              <span>Sertakan hashtag</span>
+            </label>
+          </div>
+          <textarea id="generatedCaption" rows="6"></textarea>
+        </div>
+
+        <div class="control-group">
+          <label>Gaya &amp; Preset Pribadi</label>
+          <button type="button" id="btnRandomStyle" class="btn btn-secondary full-width">🎲 Acak Gaya (Adegan, Tema, Cuaca, Huruf)</button>
+          <div class="btn-row">
+            <button type="button" id="btnExportPreset" class="btn btn-ghost">⬇ Ekspor Preset</button>
+            <button type="button" id="btnImportPreset" class="btn btn-ghost">⬆ Impor Preset</button>
+          </div>
+          <input type="file" id="presetImportInput" accept="application/json,.json" hidden />
+          <small class="hint-text">Preset tersimpan sebagai berkas .json berisi semua pengaturan, jadi gayamu bisa dibagikan atau dipakai lagi.</small>
+        </div>
+
+        <div class="control-group anim-pos-box">
+          <div class="group-header">
+            <label>Slot Proyek (5)</label>
+          </div>
+          <div id="slotList" class="slot-list"></div>
+          <small class="hint-text">Menyimpan semua pengaturan dan teks. Gambar unggahan dan musik tidak ikut tersimpan.</small>
+        </div>
+
+        <div class="control-group">
+          <button type="button" id="btnResetAll" class="btn btn-ghost full-width">
+            Reset Pengaturan ke Default
+          </button>
+        </div>
+      </section>
+    </aside>
+
+    <!-- PANEL KANAN: PRATINJAU KANVAS -->
+    <section class="preview-stage">
+      <div class="preview-toolbar">
+        <span id="previewMeta" class="meta-badge">9:16 · 15s · Kejar Layangan · Kertas Putih</span>
+        <div class="drag-target-pills" title="Pilih objek yang digeser saat menarik kanvas">
+          <span class="drag-label">Seret:</span>
+          <button type="button" id="btnDragText" class="drag-pill active">Teks</button>
+          <button type="button" id="btnDragAnim" class="drag-pill">Animasi</button>
+        </div>
+        <button type="button" id="btnQuickVariant" class="drag-pill quick-variant">🎲 Variasi</button>
+        <button type="button" id="btnTogglePreview" class="drag-pill mobile-only" aria-expanded="true">▴ Ciutkan</button>
+      </div>
+
+      <div id="canvasFrame" class="canvas-frame ratio-9-16">
+        <canvas id="studioCanvas" width="720" height="1280"></canvas>
+        <div id="snapGuideX" class="snap-guide-x hidden"></div>
+        <div id="snapGuideY" class="snap-guide-y hidden"></div>
+
+        <div id="safeZoneOverlay" class="safe-zone hidden">
+          <div class="safe-top">Area Atas (Kamera / Status)</div>
+          <div class="safe-right">Ikon Like / Komen</div>
+          <div class="safe-bottom">Area Caption &amp; Audio</div>
+        </div>
+      </div>
+
+      <div class="scrub-bar">
+        <button type="button" id="btnPlayPause" class="btn btn-xs btn-secondary">⏸ Jeda</button>
+        <input type="range" id="scrubSlider" min="0" max="1000" value="0" aria-label="Posisi waktu pratinjau" />
+        <span id="scrubTime" class="scrub-time">0:00 / 0:15</span>
+      </div>
+
+      <div id="recordStatus" class="record-status glass-panel hidden">
+        <div class="pulse-dot"></div>
+        <span id="recordLabel">Merekam MP4 1080p...</span>
+        <div class="progress-track">
+          <div id="recordProgress" class="progress-fill"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- V6.9: tombol rekam besar yang menempel di bawah layar HP -->
+  <div id="recordDock" class="record-dock" data-mp4="checking">
+    <button type="button" id="btnRecordDock" class="btn btn-primary dock-main">
+      <span class="dock-dot" aria-hidden="true"></span><span id="dockLabel">Rekam &amp; Unduh MP4</span>
+    </button>
+    <button type="button" id="btnExportAllDock" class="btn btn-secondary dock-all" title="Rekam 9:16, 4:5, dan 1:1 berurutan">⧉ Semua Rasio</button>
+  </div>
+
+  <script>
+    (function () {
+      var btn = document.getElementById('btnTogglePreview');
+      if (!btn) return;
+      btn.addEventListener('click', function () {
+        var collapsed = document.body.classList.toggle('preview-collapsed');
+        btn.textContent = collapsed ? '▾ Buka' : '▴ Ciutkan';
+        btn.setAttribute('aria-expanded', String(!collapsed));
+      });
+    })();
+  </script>
+  <script src="app.js"></script>
+</body>
+</html>
