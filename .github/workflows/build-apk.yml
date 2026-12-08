@@ -34,6 +34,7 @@ jobs:
         run: |
           npm init -y
           npm install @capacitor/core@6 @capacitor/android@6 @capacitor/cli@6
+          npm install @capacitor/filesystem@6 @capacitor/share@6 @capacitor-community/media@7
 
       - name: Configure Capacitor
         run: |
