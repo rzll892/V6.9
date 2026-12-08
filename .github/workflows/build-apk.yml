@@ -1,5 +1,5 @@
 
-name: Build Riz Studio APK
+name: Build Riz Studio Android APK
 
 on:
   workflow_dispatch:
@@ -12,10 +12,10 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout source
+      - name: Download source code
         uses: actions/checkout@v4
 
-      - name: Setup Node
+      - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 20
@@ -26,22 +26,17 @@ jobs:
           distribution: temurin
           java-version: 17
 
-      - name: Prepare web files
+      - name: Prepare web application
         run: |
           mkdir -p www
           cp index.html style.css app.js manifest.json icon-192.png icon-512.png www/
-
-      - name: Check RZ logo
-        run: |
-          test -f assets/icon-only.png
 
       - name: Install Capacitor
         run: |
           npm init -y
           npm install @capacitor/core@6 @capacitor/android@6 @capacitor/cli@6
-          npm install -D @capacitor/assets
 
-      - name: Configure app
+      - name: Configure Capacitor
         run: |
           cat > capacitor.config.json <<'EOF'
           {
@@ -51,10 +46,9 @@ jobs:
           }
           EOF
 
-      - name: Generate Android project
+      - name: Create Android project
         run: |
           npx cap add android
-          npx capacitor-assets generate --android
           npx cap sync android
 
       - name: Build APK
@@ -63,8 +57,8 @@ jobs:
           chmod +x gradlew
           ./gradlew assembleDebug
 
-      - name: Save APK
+      - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: Riz-Studio-V6.9-RZ
+          name: Riz-Studio-V6.9-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
