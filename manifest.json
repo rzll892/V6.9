@@ -1,7 +1,7 @@
 {
   "id": "./",
-  "name": "Riz Studio",
-  "short_name": "Riz Studio",
+  "name": "RizStoryboard",
+  "short_name": "RizStoryboard",
   "description": "Generator video sketsa pensil, storyboard & voice-over",
   "start_url": "./index.html",
   "scope": "./",
